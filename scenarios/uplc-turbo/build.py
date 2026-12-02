@@ -47,7 +47,7 @@ def index_reports(entries, benchmark_ids):
 
 
 def corpus_benchmarks(scenario):
-    schema = json.loads((ROOT / scenario["schema"]).read_text())
+    schema = json.loads((ROOT / scenario["schema"]).read_text(encoding="utf-8"))
     benchmark_ids = schema["$defs"]["benchmark"]["properties"]["bench"].get("enum")
     if not benchmark_ids or not all(isinstance(benchmark, str) for benchmark in benchmark_ids):
         raise ValueError("UPLC turbo schema must enumerate the corpus benchmark identifiers")

@@ -25,7 +25,7 @@ def load_definitions():
     definitions = []
     root = ROOT / "scenarios" / "ledger-rules" / "fixtures" / "scenarios"
     for path in sorted(root.glob("*.json")):
-        document = json.loads(path.read_text())
+        document = json.loads(path.read_text(encoding="utf-8"))
         match = re.match(r"^(\d{5})-", path.stem)
         if match is None:
             raise ValueError(f"{path}: scenario filename must start with a five-digit id")

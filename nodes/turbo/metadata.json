@@ -1,0 +1,14 @@
+{
+  "id": "turbo",
+  "name": "Turbo",
+  "language": "C++",
+  "repository": "https://github.com/r2rationality/turbocardano",
+  "website": "https://github.com/r2rationality/turbocardano",
+  "color": "#E85920",
+  "reports": {
+    "cbor-decoding": {
+      "conway": "https://r2rationality.github.io/turbocardano/cbor-conformance/conway/latest.json"
+    },
+    "uplc-conformance": "https://r2rationality.github.io/turbocardano/plutus-conformance/latest.json"
+  }
+}

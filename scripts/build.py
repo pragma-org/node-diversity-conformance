@@ -143,7 +143,8 @@ def main():
 
     node_catalog = build_node_catalog(nodes, scenarios, builders, scenario_entries, scenario_contexts, built_at)
     (build_common.OUT / "catalog.json").write_text(
-        json.dumps({"built_at": built_at, "scenarios": catalog, "nodes": node_catalog}, indent=2) + "\n"
+        json.dumps({"built_at": built_at, "scenarios": catalog, "nodes": node_catalog}, indent=2) + "\n",
+        encoding="utf-8",
     )
     build_common.version_shared_assets()
     print(f"built  {build_common.OUT.relative_to(build_common.ROOT)}/ with {len(scenarios)} scenarios")
