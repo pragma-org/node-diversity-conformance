@@ -30,7 +30,7 @@ def budget_value(value):
 
 
 def prepare(scenario, entries):
-    expectations = json.loads((ROOT / scenario["expectations"]).read_text())["scenarios"]
+    expectations = json.loads((ROOT / scenario["expectations"]).read_text(encoding="utf-8"))["scenarios"]
     return {"expectations": expectations}, entries, expectations
 
 

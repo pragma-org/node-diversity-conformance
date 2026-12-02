@@ -77,7 +77,7 @@ def markdown_to_html(path):
             blocks.append("<ul>" + "".join(f"<li>{inline_markdown(item)}</li>" for item in items) + "</ul>")
             items = []
 
-    for raw_line in path.read_text().splitlines():
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
         if not line:
             flush_paragraph()
@@ -115,7 +115,7 @@ def load_nodes():
         )
         if not metadata_path.is_file() or not readme_path.is_file() or len(logos) != 1:
             raise ValueError(f"{directory}: expected metadata.json, README.md, and exactly one logo.svg/png/webp")
-        metadata = json.loads(metadata_path.read_text())
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         if metadata.get("id") != directory.name:
             raise ValueError(f"{metadata_path}: id must match the directory name")
         for key in ("id", "name", "language"):
@@ -443,7 +443,7 @@ def copy_node_assets(nodes):
 def load_scenarios():
     scenarios = []
     for metadata_path in sorted((ROOT / "scenarios").glob("*/scenario.json")):
-        scenario = json.loads(metadata_path.read_text())
+        scenario = json.loads(metadata_path.read_text(encoding="utf-8"))
         scenario.setdefault("schema", f"scenarios/{metadata_path.parent.name}/schema.json")
         scenarios.append(scenario)
     if len({scenario["id"] for scenario in scenarios}) != len(scenarios):
@@ -463,9 +463,11 @@ def build_scenario(scenario, nodes, built_at, use_preview, prepare):
             return
         samples = result["report"].pop("samples", None)
         if samples:
-            (reports_dir / f"{name}-samples.json").write_text(json.dumps(samples, separators=(",", ":")) + "\n")
+            (reports_dir / f"{name}-samples.json").write_text(
+                json.dumps(samples, separators=(",", ":")) + "\n", encoding="utf-8"
+            )
             result["samples_file"] = f"../../reports/{scenario['id']}/{name}-samples.json"
-        (reports_dir / f"{name}.json").write_text(json.dumps(result["report"], indent=2) + "\n")
+        (reports_dir / f"{name}.json").write_text(json.dumps(result["report"], indent=2) + "\n", encoding="utf-8")
         result["report_file"] = f"../../reports/{scenario['id']}/{name}.json"
         if use_preview and result["report_url"].startswith("../../scenarios/"):
             result["report_url"] = result["report_file"]
@@ -483,7 +485,7 @@ def build_scenario(scenario, nodes, built_at, use_preview, prepare):
     }
     output_dir = OUT / "scenarios" / scenario["id"]
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "data.json").write_text(json.dumps(data, indent=2) + "\n")
+    (output_dir / "data.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return entries, context
 
 
@@ -499,7 +501,7 @@ def version_shared_assets():
 
     link = re.compile(r"""(["'])((?:\.\./)*)(css|js)/([\w.-]+\.(?:css|js))\1""")
     for page in OUT.rglob("*.html"):
-        text = page.read_text()
+        text = page.read_text(encoding="utf-8")
         updated = link.sub(versioned, text)
         if updated != text:
-            page.write_text(updated)
+            page.write_text(updated, encoding="utf-8")
