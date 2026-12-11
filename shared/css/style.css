@@ -153,7 +153,7 @@ h2 { font-size: var(--text-lg); }
 .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-md); }
 .card { position: relative; padding: var(--space-md); transition: border-color 0.15s; }
 .card, .scenario-card, .node-card { box-shadow: var(--outline-md) var(--outline-md) var(--color-outline); }
-.scenario-card:hover, .turbo-node-card.selected, .turbo-node-card:hover { box-shadow: var(--outline-md) var(--outline-md) var(--color-accent); }
+.scenario-card:hover { box-shadow: var(--outline-md) var(--outline-md) var(--color-accent); }
 .node-name,
 .fail-header .name { font-size: var(--text-sm); font-weight: 600; }
 .dot, .node-name .dot, .fail-header .name .dot { width: 0.35rem; height: 0.35rem; flex: 0 0 auto; display: inline-flex; }
@@ -292,9 +292,6 @@ span.cnt { margin-left: var(--space-sm); color: var(--color-text-muted); font-si
 .scenario-result code { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .scenario-result .failure-value { color: var(--color-failure); }
 
-.turbo-node-card { width: 100%; color: inherit; text-align: left; cursor: pointer; }
-.turbo-node-card.selected { background: var(--color-surface-hover); }
-.turbo-node-card.selected:hover { transform: none; }
 .turbo-machine {
   margin-top: var(--space-sm);
   color: var(--color-text-muted);
@@ -396,7 +393,7 @@ p + p { margin-top: var(--space-sm); }
 .node-label { padding: var(--space-sm) var(--space-sm); color: var(--color-text-muted); font: var(--text-xs) var(--font-mono); }
 .node-label .dot { width: 0.3rem; height: 0.3rem; }
 .scenario-card { display: flex; min-height: var(--card-min-height); flex-direction: column; padding: var(--space-md); color: var(--color-text); transition: transform 0.15s, border-color 0.15s, background 0.15s; }
-.scenario-card:hover, .turbo-node-card:hover { background: var(--color-surface-hover); text-decoration: none; transform: translateY(-2px); }
+.scenario-card:hover { background: var(--color-surface-hover); text-decoration: none; transform: translateY(-2px); }
 .scenario-card .kind { width: fit-content; padding: 0.18rem var(--space-sm); font: var(--text-xs) var(--font-mono); color: var(--color-text-muted) !important; letter-spacing: 0.08em; text-transform: uppercase; }
 .scenario-card .kind img { width: var(--text-sm); height: var(--text-sm); }
 .scenario-card .arrow { color: var(--color-accent); }
@@ -568,6 +565,26 @@ th .cellbox span.cnt { margin-right: var(--bar-indent); }
 /* The names of the rules take a column of fixed width. The node columns share the rest equally, so that long node names
    fit, and the table scrolls when each node column would get less than 10rem. */
 .ledger-table.detail-table, .uplc-table.detail-table { table-layout: fixed; min-width: calc(15rem + var(--node-count, 5) * 10rem); }
+/* The CBOR node columns share the width that the names of the rules leave, and the content of a column takes all of
+   its width. The table scrolls when each node column would get less than 9rem. */
+.cbor-table.detail-table { table-layout: fixed; min-width: calc(17rem + var(--node-count, 5) * 9rem); }
+.cbor-table.detail-table .cellbox { width: 100%; }
+/* In a row, the percentage and the count stay together at the right of the column, under the total of the header. The
+   count takes a fixed width where the column has room, so that the percentages of a column end at the same position. */
+.cbor-table.detail-table td .cellbox { justify-content: flex-end; gap: var(--space-sm); }
+.cbor-table.detail-table td .cellbox .pctv { margin-left: 0; }
+.cbor-table.detail-table td .cellbox span.cnt { flex: 0 1 6.5rem; text-align: right; }
+.cbor-table.detail-table thead th:not(:first-child), .cbor-table.detail-table tbody td:not(:first-child) { padding-left: var(--space-md); }
+/* The buttons that select the nodes of a table. A node that is not selected is dimmed, and more so without a report. */
+.node-filter { margin-top: var(--space-lg); }
+.node-toggle { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); }
+.node-toggle:not(.active):not(:hover) { opacity: 0.8; }
+.node-toggle:disabled:not(.active) { opacity: 0.3; pointer-events: none; }
+.node-toggle .node-logo-small { width: 1.2rem; height: 1.2rem; }
+/* A table that scrolls sideways always shows its scrollbar, because some systems hide it until the reader scrolls. */
+.table-wrap::-webkit-scrollbar { width: 0.6rem; height: 0.6rem; }
+.table-wrap::-webkit-scrollbar-track { background: var(--color-surface); }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--color-border-accent); }
 .ledger-table.detail-table col.table-scenario, .uplc-table.detail-table col.table-scenario { width: 15rem; }
 .ledger-table.detail-table col.table-node, .uplc-table.detail-table col.table-node { width: auto; }
 .ledger-table.detail-table thead th:first-child, .uplc-table.detail-table thead th:first-child { width: 15rem; }
@@ -586,8 +603,6 @@ th .cellbox span.cnt { margin-right: var(--bar-indent); }
 #worst-cases-table col.turbo-fit-column:nth-child(1) { width: 15rem; }
 #worst-cases-table col.turbo-fit-column:nth-child(2) { width: 10rem; }
 #worst-cases-table col.turbo-node-column { width: auto; }
-.turbo-table th.turbo-logo-only { text-align: center; }
-.turbo-table th.turbo-logo-only .node-name { justify-content: center; }
 
 /* In the worst cases, the numbers of a column form a block of fixed width in the middle of the column. The header, with
    its logo and name, is in the middle too, so the logo sits above the numbers. */

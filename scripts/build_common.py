@@ -262,6 +262,15 @@ def cbor_kind(category):
     raise ValueError(f"unknown sample category {category!r}")
 
 
+def cbor_rule_name(rule):
+    """Return the name of a rule as the page shows it, in the form that the current dataset uses.
+
+    Older datasets name a rule after its CDDL definition, for example `addr_keyhash` or `%constr<plutus_data>`. The
+    current one uses dashes only: `addr-keyhash`, `constr-plutus-data`. With one form, the reports made with different
+    datasets share their rows."""
+    return re.sub(r"[_%<>]+", "-", rule).strip("-")
+
+
 def cbor_counts_from_v1(outcome):
     """Merge the classes of a version 1 outcome into the kinds of a version 2 report."""
     return {
@@ -292,7 +301,7 @@ def cbor_report_from_results(report):
         parts = sample.split("/")
         if len(parts) < 3:
             raise ValueError(f"sample path {sample!r} is not <rule>/<category>/<file>")
-        rule, kind = parts[0], cbor_kind(parts[1])
+        rule, kind = cbor_rule_name(parts[0]), cbor_kind(parts[1])
         counts = rules.setdefault(rule, {f"{k}_{side}": 0 for k in CBOR_KINDS for side in ("expected", "actual")})
         counts[f"{kind}_expected"] += 1
         samples.setdefault(rule, []).append([kind, "/".join(parts[1:]), 1 if outcome is True else outcome])
@@ -342,7 +351,15 @@ def parse_report(payload, scenario):
     if is_cbor:
         report.setdefault("era", DEFAULT_ERA)
         report["totals"] = cbor_counts_from_v1(report["totals"])
-        report["rules"] = {rule: cbor_counts_from_v1(outcome) for rule, outcome in report["rules"].items()}
+        rules = {}
+        for rule, outcome in report["rules"].items():
+            counts = rules.setdefault(cbor_rule_name(rule), {})
+            for key, count in cbor_counts_from_v1(outcome).items():
+                counts[key] = counts.get(key, 0) + count
+        report["rules"] = rules
+        for failure in report.get("failures") or []:
+            if failure.get("rule"):
+                failure["rule"] = cbor_rule_name(failure["rule"])
     return report
 
 

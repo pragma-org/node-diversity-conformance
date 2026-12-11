@@ -1,6 +1,6 @@
 'use strict';
 
-const turboState = { selected: null, order: 'cpu', failedOnly: false };
+const turboState = { order: 'cpu', failedOnly: false };
 
 function numeric(value) {
   if (value === null || value === undefined || value === '') return null;
@@ -39,8 +39,7 @@ function versionLabel(entry) {
     : '—';
 }
 
-// With a selected node, only that node keeps its name in the header. The others show their logo.
-function tableHeader(tableId, nodes, withMetric = true, selectedId = null) {
+function tableHeader(tableId, nodes, withMetric = true) {
   const table = $(tableId);
   table.querySelector(':scope > colgroup')?.remove();
   const columns = document.createElement('colgroup');
@@ -59,10 +58,7 @@ function tableHeader(tableId, nodes, withMetric = true, selectedId = null) {
     <th class="turbo-fit-cell turbo-meta-cell">Benchmark</th>
     <th class="turbo-fit-cell turbo-meta-cell">Plutus / Protocol</th>
     ${withMetric ? '<th class="turbo-fit-cell turbo-meta-cell">Metric</th>' : ''}
-    ${nodes.map((node) => {
-      const named = !selectedId || node.id === selectedId;
-      return `<th class="turbo-node-cell${named ? '' : ' turbo-logo-only'}" title="${esc(node.name)}"><div class="icon-prefix node-name" aria-label="${esc(node.name)}">${nodeLogo(node)}${named ? esc(node.name) : ''}</div></th>`;
-    }).join('')}
+    ${nodes.map((node) => `<th class="turbo-node-cell" title="${esc(node.name)}"><div class="icon-prefix node-name">${nodeLogo(node)}${esc(node.name)}</div></th>`).join('')}
   </tr>`;
 }
 
@@ -133,14 +129,17 @@ function budgetCell(entry, dimension) {
   return `<td class="turbo-node-cell turbo-value-cell ${status}"><span class="turbo-cell-values single"><span class="measure">${formatted}</span></span></td>`;
 }
 
-// The selected node comes first, the others keep their order.
-function selectedFirst(nodes) {
-  return [...nodes].sort((a, b) => (b.id === turboState.selected) - (a.id === turboState.selected));
+// Draws the tables again after the reader selects other nodes.
+let turboTables = () => {};
+const nodeFilter = createNodeFilter('node-filter', () => turboTables());
+
+// The nodes that the tables show, as the reader selected them.
+function tableNodes(data) {
+  return nodeFilter.render(data.nodes);
 }
 
 function renderTurbo(data) {
   const loaded = data.nodes.filter((node) => node.report);
-  turboState.selected = turboState.selected || loaded[0]?.id;
 
   function renderSummary() {
     const cards = loaded.map((node) => {
@@ -157,7 +156,7 @@ function renderTurbo(data) {
       };
       const score = ratio(aggregateValue.passed, aggregateValue.total);
       const width = score === null ? 0 : Math.min(Number(pctValue(score)), 100);
-      return `<button type="button" class="panel card turbo-node-card${node.id === turboState.selected ? ' selected' : ''}" data-node-id="${esc(node.id)}">
+      return `<div class="panel card turbo-node-card">
         <div class="card-head"><div class="icon-prefix node-name">${nodeLogo(node)}${esc(node.name)}</div></div>
         <div class="card-score" style="--node-color:${esc(node.color)}">
           <div class="score-line"><strong>${pctValue(score)}<small>%</small></strong><span class="card-count">${fmt(aggregateValue.passed)}/${fmt(aggregateValue.total)}</span></div>
@@ -172,26 +171,21 @@ function renderTurbo(data) {
             ${metricRow('≠', fmt(data.turbo_disagreements?.by_node?.[node.id] || 0), null)}
           </div>
         </div>
-      </button>`;
+      </div>`;
     });
     const unavailable = data.nodes.filter((node) => !node.report).map((node) => `
       <div class="panel card"><div class="card-head"><div class="icon-prefix node-name">${nodeLogo(node)}${esc(node.name)}</div></div>
         <div class="status error">No report</div><div class="warn-msg">${esc(node.error || 'no report')}</div>
       </div>`);
     $('summary').innerHTML = cards.concat(unavailable).join('') || '<div class="loading">No nodes configured.</div>';
-    document.querySelectorAll('[data-node-id]').forEach((button) => button.addEventListener('click', () => {
-      turboState.selected = button.dataset.nodeId;
-      renderSummary();
-      renderWorstCases();
-      renderBudgetDisagreements();
-    }));
   }
 
   function renderWorstCases() {
     const viewKey = turboState.failedOnly ? `${turboState.order}-failed` : turboState.order;
-    const entries = data.turbo_views?.[turboState.selected]?.[viewKey] || [];
-    const nodes = selectedFirst(data.nodes);
-    const sourceNode = nodes.find((node) => node.id === turboState.selected);
+    const nodes = tableNodes(data);
+    // The table ranks the scripts of one node: the first of the selected nodes.
+    const sourceNode = nodes[0];
+    const entries = data.turbo_views?.[sourceNode?.id]?.[viewKey] || [];
     const sourceLabel = sourceNode
       ? `${turboState.failedOnly ? 'failed' : 'top 100'} across all versions · selected source: ${sourceNode.name}`
       : 'no source selected';
@@ -202,7 +196,7 @@ function renderTurbo(data) {
         : turboState.failedOnly ? 'Failed cases' : 'Worst 100 cases';
     }
     $('worst-cases-source')?.replaceChildren(document.createTextNode(sourceLabel));
-    $('table-head').innerHTML = tableHeader('worst-cases-table', nodes, false, turboState.selected);
+    $('table-head').innerHTML = tableHeader('worst-cases-table', nodes, false);
     $('worst-cases-table').style.setProperty('--node-count', nodes.length);
     // The selected order ranks the scripts by one metric, so the table shows that metric, or its delta, and nothing else.
     const dimension = turboState.order.startsWith('cpu') ? 'cpu' : 'memory';
@@ -220,7 +214,7 @@ function renderTurbo(data) {
 
   function renderBudgetDisagreements() {
     const report = data.turbo_disagreements || { total: 0, items: [] };
-    const nodes = selectedFirst(data.nodes);
+    const nodes = tableNodes(data);
     // Without a disagreement there is nothing to show, so the whole section stays hidden.
     $('budget-disagreements-section').hidden = report.items.length === 0;
     $('budget-disagreements-title').innerHTML = `Execution budget discrepancies <em>${fmt(report.total)} total</em>`;
@@ -256,6 +250,10 @@ function renderTurbo(data) {
     renderWorstCases();
   });
 
+  turboTables = () => {
+    renderWorstCases();
+    renderBudgetDisagreements();
+  };
   renderSummary();
   renderWorstCases();
   renderBudgetDisagreements();

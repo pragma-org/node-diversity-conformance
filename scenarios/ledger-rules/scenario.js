@@ -105,6 +105,10 @@ function summaryTable({ passed, failed, missing }) {
   </table>`;
 }
 
+// Draws the details table again after the reader selects other nodes.
+let ledgerTable = () => {};
+const nodeFilter = createNodeFilter('node-filter', () => ledgerTable());
+
 function renderLedger(data) {
   const loaded = data.nodes.filter((node) => node.report);
   const changes = data.dataset_changes;
@@ -137,6 +141,14 @@ function renderLedger(data) {
     </div>`);
   $('summary').innerHTML = cards.concat(unavailable).join('') || '<div class="loading">No nodes configured.</div>';
 
+  renderLedgerTable(data, cases, results, totals);
+}
+
+// The details table, with the nodes that the reader selected.
+function renderLedgerTable(data, cases, results, allTotals) {
+  ledgerTable = () => renderLedgerTable(data, cases, results, allTotals);
+  const loaded = nodeFilter.render(data.nodes);
+  const totals = loaded.map((node) => allTotals.find((entry) => entry.node.id === node.id));
   document.querySelector('.ledger-table').style.setProperty('--node-count', loaded.length);
   $('table-columns').innerHTML = `<col class="table-scenario">${loaded.map(() => '<col class="table-node">').join('')}`;
   const row = (label, cell) =>
