@@ -293,7 +293,10 @@ function specificationLink() {
 }
 
 function renderTable() {
-  const nodes = [...ranked().map((e) => e.node), ...state.nodes.filter((n) => !n.report)];
+  // Each era keeps its own selection of nodes.
+  const nodes = nodeFilter.render(state.nodes, { key: state.era });
+  const selected = new Set(nodes.map((n) => n.id));
+  document.querySelector('.cbor-table').style.setProperty('--node-count', nodes.length);
   const summary = nodes.map((n) => {
     const s = n.report ? score(n.report.totals, state.category) : null;
     const width = !s || s.ratio === null ? 0 : Math.min(Number(pctValue(s.ratio)), 100);
@@ -311,7 +314,8 @@ function renderTable() {
     row('', ({ s }) => `<span class="cellbox cellbox-end"><span class="cnt">${s ? `${fmt(s.met)}/${fmt(s.expected)}` : ''}</span></span>`),
   ].join('');
 
-  const reference = state.allNodes.map((n) => nodeForEra(n, DEFAULT_ERA));
+  // A rule that the selected nodes have in the default era stays in the table of another era, where it shows as missing.
+  const reference = state.allNodes.filter((n) => selected.has(n.id)).map((n) => nodeForEra(n, DEFAULT_ERA));
   // Rules whose name starts with % are generated helpers, so they go after the named rules.
   const byName = (a, b) => (a.startsWith('%') - b.startsWith('%')) || (a < b ? -1 : a > b ? 1 : 0);
   const rules = [...new Set([...nodes, ...reference].flatMap((n) => Object.keys(n.report?.rules || {})))].sort(byName);
@@ -394,6 +398,8 @@ $('eras').addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (button?.dataset.era) selectEra(button.dataset.era);
 });
+
+const nodeFilter = createNodeFilter('node-filter', () => renderData());
 
 $('filters').addEventListener('click', (event) => {
   const button = event.target.closest('button');

@@ -379,17 +379,19 @@ function renderDimensions() {
 
 function renderUplc() {
   const { data, dimension } = state;
-  const nodes = data.nodes || [];
+  const allNodes = data.nodes || [];
   const expectationList = data.expectations || [];
   const expectations = new Map(expectationList.map((expected) => [scenarioKey(expected), expected]));
-  const reported = nodes.filter((node) => node.report);
+  const reported = allNodes.filter((node) => node.report);
+  // The details table shows the nodes that the reader selected.
+  const nodes = nodeFilter.render(allNodes);
   renderDimensions();
 
   const cards = reported.map((node) => `<div class="panel card">
       <div class="card-head"><div class="icon-prefix node-name">${nodeLogo(node)}${esc(node.name)}</div></div>
       ${dimensionBlock(node, node.report, expectationList, dimension)}
     </div>`);
-  const unavailable = nodes.filter((node) => !node.report).map((node) => `
+  const unavailable = allNodes.filter((node) => !node.report).map((node) => `
     <div class="panel card"><div class="card-head"><div class="icon-prefix node-name">${nodeLogo(node)}${esc(node.name)}</div></div>
       <div class="status error">No report</div><div class="warn-msg">${esc(node.error || 'no report')}</div>
     </div>`);
@@ -436,6 +438,8 @@ function renderUplc() {
   activateTreeToggles();
   fitHeadNames();
 }
+
+const nodeFilter = createNodeFilter('node-filter', () => renderUplc());
 
 $('protocols').addEventListener('click', (event) => {
   const button = event.target.closest('button');
