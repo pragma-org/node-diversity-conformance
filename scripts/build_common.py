@@ -223,6 +223,11 @@ def download(url):
     if cached.is_file() and (is_pinned(url) or is_listing and time.time() - cached.stat().st_mtime < LISTING_MAX_AGE_SECONDS):
         return cached.read_bytes()
     headers = {"User-Agent": "node-diversity-conformance"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and urlsplit(url).netloc == "api.github.com":
+        # Anonymous API calls share one small hourly limit per runner address, and the shared runners exhaust it.
+        # The token is sent to the API only: a download may redirect to another host.
+        headers["Authorization"] = f"Bearer {token}"
     try:
         payload = download_with_retries(url, headers)
     except Exception as error:

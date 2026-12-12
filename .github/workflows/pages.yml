@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download reports and build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         # A pull request fails when a configured report cannot be read, for example after a wrong URL in a node's
         # metadata. The other runs use the saved copy of a report instead, so a node that is down does not block them.
         run: python3 scripts/build.py ${{ github.event_name == 'pull_request' && '--strict' || '' }}
