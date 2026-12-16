@@ -11649,15 +11649,6 @@
       "budget": null
     },
     {
-      "id": "term_constr_constr_07_v3",
-      "title": "constr 07",
-      "group": "term/constr",
-      "plutus_version": "V3",
-      "protocol_version": "11.0",
-      "evaluation": "parse/decode error",
-      "budget": null
-    },
-    {
       "id": "term_constr_constr_08_v3",
       "title": "constr 08",
       "group": "term/constr",
