@@ -1,5 +1,26 @@
 # Changelog
 
+## Changes Since `3b43c2a`
+
+Added 40 scenarios (`00383` through `00422`), bringing the total from 368 to
+408. Existing fixture ids and the report schema are unchanged.
+
+- `00383` to `00393`: Plutus scripts in auxiliary data, pool registration,
+  stake credential deposits and refunds, and legacy certificates.
+- `00394` to `00413`: overlapping spending and reference inputs, governance,
+  withdrawals, phase-one checks on transactions marked invalid, collateral
+  returns, malformed Plutus witnesses, missing cost models, and native scripts.
+- `00414` and `00415`: reference scripts on reference and spending inputs.
+  Each fixture supplies a 204,801-byte script, one byte over the Conway
+  limit, without requiring a `max_reference_scripts_size` override.
+- `00416` to `00422`: trailing bytes in Flat programs and CBOR envelopes,
+  and Flat padding boundaries across Plutus versions.
+
+**Migration:** Keep `version: "1"` and rerun the full
+[`fixtures/scenarios/`](fixtures/scenarios/) directory. The 40 new cases
+count towards the score even if omitted from a report. The refreshed
+`cardano-node` preview matches all 408 expectations.
+
 ## Changes Since `8038e7d`
 
 This file describes the ledger-rules report and fixture changes between
